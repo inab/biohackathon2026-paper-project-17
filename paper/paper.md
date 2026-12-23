@@ -131,7 +131,13 @@ The workflow edges of each source (Galaxy, Nextflow, nf-core) were compared with
 
 Responsible: Juancris
 
+InSoLiTo (https://insolito.openebench.bsc.es) [@extends:AguiloCastillo2022] is a web application that shows a network of research software tools built from co-citations: two tools are linked when their publications appear together in the reference list of the same article. The data are stored in a Neo4j graph database, which the web application queries directly. Tools are identified by their bio.tools identifier.
 
+We added two new types of directed relationships on top of the existing co-citation relationships, without changing them. The first, *citation order*, comes from the directed edge list of Goal 1, restricted to consecutive citations. Each direction of a tool pair is stored as its own relationship, with the number of articles that cite the tools in that order. The second, *registered workflows*, comes from the combined workflow edge list of Goal 2 (Galaxy, Nextflow and nf-core). It stores, for each source, the number of workflows that contain the directed edge between the two tools. Both edge lists were matched to InSoLiTo nodes by bio.tools identifier. Pairs with a tool that is not in InSoLiTo were skipped.
+
+When the user searches for a tool or a topic, InSoLiTo first builds the co-citation network as before. It then retrieves the directed relationships, but only between the nodes already on screen, so they never add new nodes. A citation-order pair is shown only if the number of articles, adding up both directions, reaches a minimum that the user sets with a slider (logarithmic scale from 2 to 10,000; default 30). Registered workflows are shown without a minimum.
+
+Each source of relationships is drawn as a separate layer that can be turned on and off from the legend: co-citation (grey, straight lines), citation order (blue) and registered workflows (orange). The colours come from a colour-blind-safe palette. The two directional layers are drawn as curves on opposite sides of the co-citation line, so the three layers do not overlap. Each direction of a pair is drawn as its own arrow. Its width (1 to 8 pixels, logarithmic scale) reflects the number of articles or workflows, relative to the other arrows of the same layer on screen. The position of the nodes is computed from the co-citation edges only, so turning the directional layers on or off does not move the nodes. Clicking an edge opens a panel with, for each layer, the numbers behind it: co-citations per year, articles in each direction, and workflows in each direction broken down by source.
 
 # Results
 
@@ -163,6 +169,17 @@ At Codex confidence, [119] of [199] workflow tools were present in the citation 
 How the directed co-citation and workflow interoperability edges were incorporated and visualized in InSoLiTo. By default, we chose to display one edge, with source and target arrowheads, rather than two separate edges, for each source (co-citation, directed co-citation and workflows). Edge widths correspond to the number of co-citation or combination in workflows and relative arrowhead sizes the directedness of the edge.
 
 Responsible: Juancris
+
+
+# Discussion
+
+Co-citations and existing workflows are complementary. Co-citations suggest sequentially used tools in data analysis methods that have never been combined in a scientific workflow. Conversely, some highly used tools, such as FastQC, have never been published in the peer-reviewed scientific literature, and therefore do not have any citations in any of the available literature databases.
+
+The project revealed a number of tradeoffs between sensitivity and specificity, e.g. between capturing more co-citations between tools
+
+
+
+# Conclusions and future work
 
 
 
