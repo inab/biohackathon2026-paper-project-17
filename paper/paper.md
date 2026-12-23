@@ -53,6 +53,9 @@ affiliations:
   - name: Leiden University Medical Center, Albinusdreef 2, 2333 ZA, Leiden, The Netherlands
     index: 7
     ror: 05xvt9f17
+  - name: SciLifeLab, Sweden
+    index: 1
+    ror: 04ev03g22
 date: 12 November 2026
 cito-bibliography: paper.bib
 event: BH26EU
@@ -70,7 +73,7 @@ authors_short: First Author \emph{et al.}
 
 # Introduction
 
-Research software tools, combined in computational workflows, are essential to modern, data-driven, life science. While resources such as InSoLito [REF] provides a network of co-citations of papers associated with software tools, Galaxy [REF] provides a tool recommender based on existing workflows, and Workflowmics [REF] explores new workflows based on annotations in bio.tools [REF], no effort have been so far been made to capture the order of tool citations and compare this with actual, directed, interoperability of tools in workflows. In this project, we bridged ordered citations from the Open Access literature in Europe PMC [REF] with Galaxy, Nextflow [REF] and Snakemake [REF] workflows, using research software annotated and associated with publications in bio.tools to predict tool interoperability from co-citations and visualize relationships between bioinformatics tools used in workflows, focusing on three main goals:
+Research software tools, combined in computational workflows, are essential to modern, data-driven, life science. While resources such as InSoLito [extends:AguiloCastillo2022] provides a network of co-citations of papers associated with software tools, Galaxy [@citesForInformation:GalaxyCommunity2026] provides a tool recommender based on existing workflows, and Workflowmics [REF] explores new workflows based on annotations in bio.tools [usesDataFrom:Mendes2026], no effort have been so far been made to capture the order of tool citations and compare this with actual, directed, interoperability of tools in workflows. In this project, we bridged ordered citations from the Open Access literature in Europe PMC [usesDataFrom:Ison2016] with Galaxy, Nextflow [@citesForInformation:DiTommaso2017] and Snakemake [@citesForInformation:Molder2021] workflows, using research software annotated and associated with publications in bio.tools to predict tool interoperability from co-citations and visualize relationships between bioinformatics tools used in workflows, focusing on three main goals:
 
 Goal 1:  Building directed graph of co-citations of papers associated with software tools in bio.tools. By analyzing the order in which publications associated with bio.tools entries are cited in open-access scientific articles, we infer potential relationships between tools. Unlike conventional undirected co-citation networks, the resulting graph captures citation order and distances, providing information about the sequence in which tools are likely used in computational analyses.
 
@@ -120,6 +123,9 @@ Tools without an explicitly provided bio.tools identifier were searched in the r
 
 The extracted relationships were used to construct a directed software interaction network. Each node represented a unique software tool identified by a bio.tools identifier, and each edge represented an observed relationship between two tools within a workflow. Only relationships for which both participating tools had been successfully mapped to bio.tools were retained. Parallel relationships were represented by reciprocal directed edges. **TODO**: "paralel relationships were excluded from graph"???
 
+We downloaded Galaxy workflow RO-Crates (latest version) through the WorkflowHub API and extracted their `.ga` files. In each workflow, we recorded a directed edge (A → B) whenever the output of tool A was an input to tool B. We skipped inputs and helper steps, and connected the tools on either side of them directly. We counted each unique pair once per workflow. Pairs crossing subworkflow boundaries (a step that is itself a workflow) were not captured. We checked the extracted edges by hand against the WorkflowHub diagrams of five workflows. We then mapped ToolShed tool names to bio.tools IDs by three methods, in order of confidence: (1) the Galaxy Codex (Galaxy Communities Dock) [usesDataFrom:Zierep2026GalaxyCodex], a community registry that links ToolShed tools to bio.tools; (2) an exact match of the tool name to a bio.tools ID; and (3) a match of the name prefix before the first underscore (e.g. samtools_view → samtools), excluding generic words such as "fasta" or "filter". We removed pairs with an unmapped tool, and pairs whose two tools mapped to the same ID. We assigned each remaining edge the lower confidence of its two tools, and repeated the analyses for edges with both tools mapped by (1), by (1) or (2), and for all edges.
+
+We used the workflow edges of each source (Galaxy, Nextflow, nf-core) both separately and combined; for the combined set, we merged the three edge sets on bio.tools IDs. For each tool pair, we merged the edges A → B and B → A into one pair, oriented in its main workflow direction (the direction found in most workflows). We then calculated the share of workflows containing the pair in that direction, ranging from 0.5 (equally often in both directions) to 1 (always in the same direction). We classified pairs with a share above 0.70 as directional, and the rest as directionless, for comparison with the directed co-citation graph.
 
 ## Goal 3: Integrating directed tool relationships and visualize them in InSoLiTo.
 
@@ -132,7 +138,6 @@ We added two new types of directed relationships on top of the existing co-citat
 When the user searches for a tool or a topic, InSoLiTo first builds the co-citation network as before. It then retrieves the directed relationships, but only between the nodes already on screen, so they never add new nodes. A citation-order pair is shown only if the number of articles, adding up both directions, reaches a minimum that the user sets with a slider (logarithmic scale from 2 to 10,000; default 30). Registered workflows are shown without a minimum.
 
 Each source of relationships is drawn as a separate layer that can be turned on and off from the legend: co-citation (grey, straight lines), citation order (blue) and registered workflows (orange). The colours come from a colour-blind-safe palette. The two directional layers are drawn as curves on opposite sides of the co-citation line, so the three layers do not overlap. Each direction of a pair is drawn as its own arrow. Its width (1 to 8 pixels, logarithmic scale) reflects the number of articles or workflows, relative to the other arrows of the same layer on screen. The position of the nodes is computed from the co-citation edges only, so turning the directional layers on or off does not move the nodes. Clicking an edge opens a panel with, for each layer, the numbers behind it: co-citations per year, articles in each direction, and workflows in each direction broken down by source.
-
 
 # Results
 
@@ -149,7 +154,13 @@ Describe results here. How many workflows were retrieved, how many components we
 Comparison/agreement between co-citations and workflow order (FIGURES)
 
 Responsible: Alma, Xenia, Julian, Vedran
+
 The nf-core catalogue contained 160 workflows, of which 158 were included in the analysis. The final dataset comprised 146 DSL2 workflows and 12 DSL1 workflows. 634 tools were assigned a bio.tools identifier. A total of 541 tools were identified using information available directly from the workflow repositories, while an additional 93 were identified through matching against the local bio.tools registry. The resulting software interaction network comprised 434 unique nodes and 4,738 directed edges, representing 6,661 observed tool pairs.
+
+Of the 1,620 workflows registered on WorkflowHub, we downloaded 1,617. Of these, 788 were Galaxy workflows, and 779 of those contained a .ga file. Edge extraction gave at least one tool pair for 629 workflows; the remaining 150 contained none. In total, we extracted 5,091 pairs, forming 2,182 distinct edges between 1,186 ToolShed tools, with a median of 5 edges per workflow (maximum 98). Of the 1,186 ToolShed tools, we mapped 851 to a bio.tools ID (Galaxy Codex 515, prefix 275, name 61), covering 77% of all tool uses. After mapping, 758 distinct edges remained between 323 bio.tools entries; 443 of these had both tools mapped through the Galaxy Codex, and 535 had both tools mapped through the Galaxy Codex or an exact name match. Of the 413 workflows with mapped edges, 96 had exactly the same set of edges as another workflow.
+
+After merging the two directions, the Galaxy edges formed 712 tool pairs. Both tools were present in the citation graph for 390 of these pairs, and 265 were also citation edges. Of the 447 pairs that were not co-cited, 322 involved a tool absent from the citation graph. We measured agreement between the two sources per co-cited pair as the distance |workflow share − citation share|, where 0 means that both sources show the same direction in the same proportion and 1 means opposite directions. The median distance was 0.14 (0.11 for the 148 pairs with both tools mapped through the Galaxy Codex), and agreement improved with the amount of literature evidence: the median distance fell to 0.08 for pairs co-cited in at least 100 articles (n = 87). Pairs used in only one direction in workflows agreed better with the citations (median distance 0.12, n = 242) than pairs used in both directions (0.26, n = 23). Of the 302 directional workflow pairs, the citations showed the same direction for 171 (57%), no clear direction for 88 (29%) and the opposite direction for 43 (14%); when both sources had a clear direction (n = 214), they agreed for 80%.
+
 
 ## Goal 3: Integrating directed tool relationships and visualize them in InSoLiTo.
 
